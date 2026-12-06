@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOLTWatch - Electrical Monitoring</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>VOLTWatch</h1>
+        <p>IoT Electrical Monitoring System</p>
+    </header>
+
+    <main>
+
+        <h2>Electrical Dashboard</h2>
+        <p>Monitoring Parameter Listrik 1 Phase</p>
+
+        <!-- MONITORING LISTRIK -->
+        <section class="dashboard">
+
+            <div class="card">
+                <h3>Tegangan</h3>
+                <h2 id="voltage">220 V</h2>
+            </div>
+
+            <div class="card">
+                <h3>Arus</h3>
+                <h2 id="current">0.00 A</h2>
+            </div>
+
+            <div class="card">
+                <h3>Daya Aktif</h3>
+                <h2 id="power">0 W</h2>
+            </div>
+
+            <div class="card">
+                <h3>Energi</h3>
+                <h2 id="energy">0.00 kWh</h2>
+            </div>
+
+            <div class="card">
+                <h3>Frekuensi</h3>
+                <h2 id="frequency">50 Hz</h2>
+            </div>
+
+            <div class="card">
+                <h3>Power Factor</h3>
+                <h2 id="pf">0.00</h2>
+            </div>
+
+        </section>
+
+
+        <!-- ESTIMASI BIAYA LISTRIK -->
+        <section class="cost-section">
+
+            <h2>Estimasi Biaya Pemakaian Listrik</h2>
+            <p>Perhitungan estimasi biaya berdasarkan energi yang digunakan</p>
+
+            <div class="dashboard">
+
+                <div class="card">
+                    <h3>Biaya Hari Ini</h3>
+                    <h2 id="dailyCost">Rp0</h2>
+                </div>
+
+                <div class="card">
+                    <h3>Biaya Bulan Ini</h3>
+                    <h2 id="monthlyCost">Rp0</h2>
+                </div>
+
+                <div class="card">
+                    <h3>Total Energi</h3>
+                    <h2 id="totalEnergy">0.00 kWh</h2>
+                </div>
+
+            </div>
+
+            <div class="card tariff-card">
+                <h3>Pengaturan Tarif Listrik</h3>
+
+                <label for="tariff">
+                    Tarif Listrik (Rp/kWh)
+                </label>
+
+                <input
+                    type="number"
+                    id="tariff"
+                    value="1444.70"
+                    min="0"
+                    step="0.01"
+                >
+
+                <p>
+                    Tarif dapat diubah sesuai golongan pelanggan listrik.
+                </p>
+            </div>
+
+        </section>
+
+
+        <!-- GRAFIK MONITORING LISTRIK -->
+        <section class="graph-section">
+
+            <h2>Grafik Monitoring Listrik</h2>
+            <p>Grafik perubahan parameter listrik secara berkala</p>
+
+            <div class="card graph-card">
+                <h3>Grafik Tegangan (Volt)</h3>
+                <canvas id="voltageChart"></canvas>
+            </div>
+
+            <div class="card graph-card">
+                <h3>Grafik Arus (Ampere)</h3>
+                <canvas id="currentChart"></canvas>
+            </div>
+
+            <div class="card graph-card">
+                <h3>Grafik Daya Aktif (Watt)</h3>
+                <canvas id="powerChart"></canvas>
+            </div>
+
+            <div class="card graph-card">
+                <h3>Grafik Energi (kWh)</h3>
+                <canvas id="energyChart"></canvas>
+            </div>
+
+            <div class="card graph-card">
+                <h3>Grafik Cos Phi (Power Factor)</h3>
+                <canvas id="pfChart"></canvas>
+            </div>
+
+        </section>
+
+
+        <!-- HISTORY MONITORING -->
+        <section class="history-section">
+
+            <h2>History Monitoring</h2>
+            <p>Riwayat pencatatan parameter listrik dan estimasi biaya</p>
+
+            <div class="card history-card">
+
+                <div class="history-header">
+                    <h3>Data Monitoring Listrik</h3>
+
+                    <button id="exportCSV">
+                        Export CSV
+                    </button>
+                </div>
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Waktu</th>
+                                <th>Tegangan (V)</th>
+                                <th>Arus (A)</th>
+                                <th>Daya (W)</th>
+                                <th>Energi (kWh)</th>
+                                <th>Frekuensi (Hz)</th>
+                                <th>Cos Phi</th>
+                                <th>Estimasi Biaya (Rp)</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="historyTable">
+                            <tr>
+                                <td colspan="9">
+                                    Belum ada data monitoring
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- LIBRARY CHART.JS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- LIBRARY SUPABASE -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- JAVASCRIPT VOLTWATCH -->
+    <script src="script.js"></script>
+
+</body>
+</html>
