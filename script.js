@@ -1,9 +1,16 @@
 // ===================================
+// VOLTWatch - IoT ELECTRICAL MONITORING
+// Supabase | Mini Charts | History | Cost
+// ===================================
+
+
+// ===================================
 // 0. SUPABASE CONFIGURATION
 // ===================================
 
 const SUPABASE_URL = "https://icaxgrrfyezktkcxhplj.supabase.co";
 
+// API Key publishable yang benar
 const SUPABASE_KEY = "sb_publishable_nwTGjj5lCyzkl1LIohEvMw_Lc1aI2a3";
 
 const supabaseClient = window.supabase.createClient(
@@ -35,11 +42,10 @@ testSupabaseConnection();
 
 
 // ===================================
-// 1. ESTIMASI BIAYA LISTRIK
+// 1. VARIABEL BIAYA LISTRIK
 // ===================================
 
 const tariffInput = document.getElementById("tariff");
-
 const dailyCost = document.getElementById("dailyCost");
 const monthlyCost = document.getElementById("monthlyCost");
 const totalEnergy = document.getElementById("totalEnergy");
@@ -52,6 +58,11 @@ let savedMonthlyCost = 0;
 
 let customTariff = false;
 
+
+// ===================================
+// 1.1. FORMAT RUPIAH
+// ===================================
+
 function formatRupiah(value) {
     return new Intl.NumberFormat("id-ID", {
         style: "currency",
@@ -62,16 +73,13 @@ function formatRupiah(value) {
 
 
 // ===================================
-// 1.1. MENGHITUNG DAN MENAMPILKAN BIAYA
+// 1.2. MENGHITUNG BIAYA LISTRIK
 // ===================================
 
 function calculateCost() {
-
     const tariff = Number(tariffInput.value) || 0;
 
     if (customTariff) {
-
-        // Perhitungan ulang jika tarif diubah manual
         dailyCost.textContent = formatRupiah(
             energyToday * tariff
         );
@@ -79,26 +87,20 @@ function calculateCost() {
         monthlyCost.textContent = formatRupiah(
             energyMonth * tariff
         );
-
     } else {
-
-        // Menggunakan biaya yang tersimpan di Supabase
         dailyCost.textContent = formatRupiah(savedDailyCost);
-
         monthlyCost.textContent = formatRupiah(savedMonthlyCost);
     }
 
-    totalEnergy.textContent =
-        energyMonth.toFixed(2) + " KWH";
+    totalEnergy.textContent = energyMonth.toFixed(2) + " KWH";
 }
 
 
 // ===================================
-// 1.2. MENGAMBIL TANGGAL WIB
+// 1.3. MENGAMBIL TANGGAL WIB
 // ===================================
 
 function getJakartaDateKey(timestamp) {
-
     const parts = new Intl.DateTimeFormat("en-CA", {
         timeZone: "Asia/Jakarta",
         year: "numeric",
@@ -117,15 +119,11 @@ function getJakartaDateKey(timestamp) {
 
 
 // ===================================
-// 1.3. MENGAMBIL REKAP BIAYA DARI SUPABASE
+// 1.4. MENGAMBIL REKAP BIAYA SUPABASE
 // ===================================
 
 async function loadCostDataFromSupabase() {
-
-    const now = new Date();
-
-    const todayKey = getJakartaDateKey(now);
-
+    const todayKey = getJakartaDateKey(new Date());
     const monthStartDate = todayKey.substring(0, 7) + "-01";
 
     const { data, error } = await supabaseClient
@@ -141,12 +139,10 @@ async function loadCostDataFromSupabase() {
         .order("reading_date", { ascending: true });
 
     if (error) {
-
         console.error(
             "Gagal mengambil rekap biaya harian:",
             error.message
         );
-
         return;
     }
 
@@ -176,9 +172,7 @@ async function loadCostDataFromSupabase() {
         0
     );
 
-    // Mengambil tarif terakhir dari rekap Supabase
     if (summaries.length > 0 && !customTariff) {
-
         const latestSummary = summaries[summaries.length - 1];
 
         tariffInput.value = Number(
@@ -193,20 +187,17 @@ async function loadCostDataFromSupabase() {
         energiHariIni: energyToday,
         biayaHariIni: savedDailyCost,
         energiBulanIni: energyMonth,
-        biayaBulanIni: savedMonthlyCost,
-        jumlahRekap: summaries.length
+        biayaBulanIni: savedMonthlyCost
     });
 }
 
 
 // ===================================
-// 1.4. PERUBAHAN TARIF LISTRIK
+// 1.5. PERUBAHAN TARIF LISTRIK
 // ===================================
 
 tariffInput.addEventListener("input", function () {
-
     customTariff = true;
-
     calculateCost();
 });
 
@@ -214,46 +205,50 @@ calculateCost();
 
 
 // ===================================
-// 2. VARIABEL GRAFIK
+// 2. VARIABEL ENAM GRAFIK MINI
 // ===================================
-
-let labels = [];
-
-let voltageData = [];
-let currentData = [];
-let powerData = [];
-let energyData = [];
-let pfData = [];
 
 let voltageChart;
 let currentChart;
 let powerChart;
 let energyChart;
+let frequencyChart;
 let pfChart;
 
 
 // ===================================
-// 3. FUNGSI MEMBUAT GRAFIK
+// 3. FUNGSI MEMBUAT GRAFIK MINI
 // ===================================
 
-function createChart(canvasId, label, color) {
-
+function createMiniChart(canvasId, label, color) {
     const canvas = document.getElementById(canvasId);
+
+    if (!canvas) {
+        console.error("Canvas grafik tidak ditemukan:", canvasId);
+        return null;
+    }
 
     return new Chart(canvas, {
         type: "line",
 
         data: {
-            labels: labels,
-
+            labels: [],
             datasets: [{
                 label: label,
                 data: [],
+
                 borderColor: color,
-                backgroundColor: color + "33",
-                borderWidth: 2,
+                backgroundColor: color + "22",
+
+                borderWidth: 2.5,
                 fill: true,
-                tension: 0.3
+                tension: 0.4,
+
+                pointRadius: 0,
+                pointHoverRadius: 5,
+                pointHoverBackgroundColor: color,
+                pointHoverBorderColor: "#ffffff",
+                pointHoverBorderWidth: 2
             }]
         },
 
@@ -261,32 +256,45 @@ function createChart(canvasId, label, color) {
             responsive: true,
             maintainAspectRatio: false,
 
+            animation: {
+                duration: 500
+            },
+
+            interaction: {
+                intersect: false,
+                mode: "index"
+            },
+
             plugins: {
                 legend: {
-                    labels: {
-                        color: "#ffffff"
+                    display: false
+                },
+
+                tooltip: {
+                    enabled: true,
+                    backgroundColor: "#101d30",
+                    titleColor: "#ffffff",
+                    bodyColor: "#cbd5e1",
+                    borderColor: color,
+                    borderWidth: 1,
+                    displayColors: false,
+
+                    callbacks: {
+                        label: function(context) {
+                            return label + ": " + context.parsed.y;
+                        }
                     }
                 }
             },
 
             scales: {
                 x: {
-                    ticks: {
-                        color: "#94a3b8"
-                    },
-                    grid: {
-                        color: "#263850"
-                    }
+                    display: false
                 },
 
                 y: {
-                    beginAtZero: false,
-                    ticks: {
-                        color: "#94a3b8"
-                    },
-                    grid: {
-                        color: "#263850"
-                    }
+                    display: false,
+                    beginAtZero: false
                 }
             }
         }
@@ -295,36 +303,42 @@ function createChart(canvasId, label, color) {
 
 
 // ===================================
-// 4. MEMBUAT 5 GRAFIK
+// 4. MEMBUAT ENAM GRAFIK
 // ===================================
 
-voltageChart = createChart(
+voltageChart = createMiniChart(
     "voltageChart",
     "Tegangan (V)",
-    "#4c9aff"
+    "#22d3ee"
 );
 
-currentChart = createChart(
+currentChart = createMiniChart(
     "currentChart",
     "Arus (A)",
-    "#22c55e"
+    "#34d399"
 );
 
-powerChart = createChart(
+powerChart = createMiniChart(
     "powerChart",
-    "Daya Aktif (W)",
-    "#f59e0b"
+    "Daya (W)",
+    "#fbbf24"
 );
 
-energyChart = createChart(
+energyChart = createMiniChart(
     "energyChart",
-    "Energi (KWH)",
+    "Energi (kWh)",
     "#a78bfa"
 );
 
-pfChart = createChart(
+frequencyChart = createMiniChart(
+    "frequencyChart",
+    "Frekuensi (Hz)",
+    "#60a5fa"
+);
+
+pfChart = createMiniChart(
     "pfChart",
-    "Cos Phi",
+    "Power Factor",
     "#f472b6"
 );
 
@@ -334,7 +348,6 @@ pfChart = createChart(
 // ===================================
 
 async function loadChartDataFromSupabase() {
-
     const { data, error } = await supabaseClient
         .from("electrical_readings")
         .select(`
@@ -343,13 +356,17 @@ async function loadChartDataFromSupabase() {
             current_A,
             power_W,
             energy_KWH,
+            frequency_HZ,
             power_factor
         `)
         .order("created_at", { ascending: false })
         .limit(100);
 
     if (error) {
-        console.error("Gagal mengambil data grafik:", error.message);
+        console.error(
+            "Gagal mengambil data grafik:",
+            error.message
+        );
         return;
     }
 
@@ -358,9 +375,10 @@ async function loadChartDataFromSupabase() {
         return;
     }
 
+    // Mengurutkan data dari waktu terlama ke terbaru
     const chartData = [...data].reverse();
 
-    labels = chartData.map(item =>
+    const labels = chartData.map(item =>
         new Date(item.created_at).toLocaleTimeString("id-ID", {
             timeZone: "Asia/Jakarta",
             hour: "2-digit",
@@ -368,36 +386,62 @@ async function loadChartDataFromSupabase() {
         })
     );
 
-    voltageData = chartData.map(item => Number(item.voltage_V ?? 0));
-    currentData = chartData.map(item => Number(item.current_A ?? 0));
-    powerData = chartData.map(item => Number(item.power_W ?? 0));
-    energyData = chartData.map(item => Number(item.energy_KWH ?? 0));
-    pfData = chartData.map(item => Number(item.power_factor ?? 0));
+    // Mengambil nilai setiap parameter
+    const voltageData = chartData.map(item =>
+        Number(item.voltage_V ?? 0)
+    );
 
+    const currentData = chartData.map(item =>
+        Number(item.current_A ?? 0)
+    );
+
+    const powerData = chartData.map(item =>
+        Number(item.power_W ?? 0)
+    );
+
+    const energyData = chartData.map(item =>
+        Number(item.energy_KWH ?? 0)
+    );
+
+    const frequencyData = chartData.map(item =>
+        Number(item.frequency_HZ ?? 0)
+    );
+
+    const pfData = chartData.map(item =>
+        Number(item.power_factor ?? 0)
+    );
+
+    // Memasukkan data ke enam grafik
     const charts = [
         [voltageChart, voltageData],
         [currentChart, currentData],
         [powerChart, powerData],
         [energyChart, energyData],
+        [frequencyChart, frequencyData],
         [pfChart, pfData]
     ];
 
     charts.forEach(([chart, values]) => {
+        if (!chart) return;
+
         chart.data.labels = labels;
         chart.data.datasets[0].data = values;
+
         chart.update();
     });
 
-    console.log("Grafik berhasil diperbarui dari Supabase:", chartData);
+    console.log(
+        "Enam grafik mini berhasil diperbarui:",
+        chartData
+    );
 }
 
 
 // ===================================
-// 4.2. DATA TERBARU UNTUK KARTU INDIKATOR
+// 4.2. MENGAMBIL DATA TERBARU
 // ===================================
 
 async function loadLatestReadingFromSupabase() {
-
     const { data, error } = await supabaseClient
         .from("electrical_readings")
         .select(`
@@ -413,7 +457,10 @@ async function loadLatestReadingFromSupabase() {
         .limit(1);
 
     if (error) {
-        console.error("Gagal mengambil indikator utama:", error.message);
+        console.error(
+            "Gagal mengambil indikator utama:",
+            error.message
+        );
         return;
     }
 
@@ -424,49 +471,30 @@ async function loadLatestReadingFromSupabase() {
 
     const latest = data[0];
 
-    const voltageElement = document.getElementById("voltage");
-    const currentElement = document.getElementById("current");
-    const powerElement = document.getElementById("power");
-    const energyElement = document.getElementById("energy");
-    const frequencyElement = document.getElementById("frequency");
-    const pfElement = document.getElementById("pf");
+    document.getElementById("voltage").textContent =
+        Number(latest.voltage_V ?? 0).toFixed(1);
 
-    if (voltageElement) {
-        voltageElement.textContent =
-            Number(latest.voltage_V ?? 0).toFixed(1);
-    }
+    document.getElementById("current").textContent =
+        Number(latest.current_A ?? 0).toFixed(2);
 
-    if (currentElement) {
-        currentElement.textContent =
-            Number(latest.current_A ?? 0).toFixed(2);
-    }
+    document.getElementById("power").textContent =
+        Number(latest.power_W ?? 0).toFixed(0);
 
-    if (powerElement) {
-        powerElement.textContent =
-            Number(latest.power_W ?? 0).toFixed(0);
-    }
+    document.getElementById("energy").textContent =
+        Number(latest.energy_KWH ?? 0).toFixed(2);
 
-    if (energyElement) {
-        energyElement.textContent =
-            Number(latest.energy_KWH ?? 0).toFixed(2);
-    }
+    document.getElementById("frequency").textContent =
+        Number(latest.frequency_HZ ?? 0).toFixed(1);
 
-    if (frequencyElement) {
-        frequencyElement.textContent =
-            Number(latest.frequency_HZ ?? 0).toFixed(1);
-    }
-
-    if (pfElement) {
-        pfElement.textContent =
-            Number(latest.power_factor ?? 0).toFixed(2);
-    }
+    document.getElementById("pf").textContent =
+        Number(latest.power_factor ?? 0).toFixed(2);
 
     console.log("Indikator utama berhasil diperbarui:", latest);
 }
 
 
 // ===================================
-// 5. HISTORY MONITORING DARI SUPABASE
+// 5. HISTORY MONITORING
 // ===================================
 
 const historyTable = document.getElementById("historyTable");
@@ -474,8 +502,12 @@ const exportButton = document.getElementById("exportCSV");
 
 let historyData = [];
 
-async function loadHistoryFromSupabase() {
 
+// ===================================
+// 5.1. MENGAMBIL HISTORY SUPABASE
+// ===================================
+
+async function loadHistoryFromSupabase() {
     const { data, error } = await supabaseClient
         .from("electrical_readings")
         .select(`
@@ -497,8 +529,7 @@ async function loadHistoryFromSupabase() {
         return;
     }
 
-    historyData = data.map(item => {
-
+    historyData = (data || []).map(item => {
         const energy = Number(item.energy_KWH ?? 0);
         const tariff = Number(item.tariff_rp_per_kwh ?? 0);
         const savedCost = Number(item.estimed_cost_RP ?? 0);
@@ -511,6 +542,7 @@ async function loadHistoryFromSupabase() {
             time: new Date(item.created_at).toLocaleString("id-ID", {
                 timeZone: "Asia/Jakarta"
             }),
+
             voltage: Number(item.voltage_V ?? 0),
             current: Number(item.current_A ?? 0),
             power: Number(item.power_W ?? 0),
@@ -529,24 +561,25 @@ async function loadHistoryFromSupabase() {
 
 
 // ===================================
-// 5.1. MENAMPILKAN HISTORY
+// 5.2. MENAMPILKAN HISTORY
 // ===================================
 
 function renderHistory() {
-
     historyTable.innerHTML = "";
 
     if (historyData.length === 0) {
         historyTable.innerHTML = `
             <tr>
-                <td colspan="9">Belum ada data monitoring di Supabase</td>
+                <td colspan="9">
+                    Belum ada data monitoring di Supabase
+                </td>
             </tr>
         `;
+
         return;
     }
 
     historyData.forEach((item, index) => {
-
         const row = document.createElement("tr");
 
         row.innerHTML = `
@@ -555,13 +588,15 @@ function renderHistory() {
             <td>${item.voltage.toFixed(1)} V</td>
             <td>${item.current.toFixed(2)} A</td>
             <td>${item.power.toFixed(0)} W</td>
-            <td>${item.energy.toFixed(2)} KWH</td>
-            <td>${item.frequency.toFixed(1)} HZ</td>
+            <td>${item.energy.toFixed(2)} kWh</td>
+            <td>${item.frequency.toFixed(1)} Hz</td>
             <td>${item.pf.toFixed(2)}</td>
             <td>
                 ${formatRupiah(item.cost)}
                 <br>
-                <small>Tarif: ${formatRupiah(item.tariff)}/KWH</small>
+                <small>
+                    Tarif: ${formatRupiah(item.tariff)}/kWh
+                </small>
             </td>
         `;
 
@@ -571,32 +606,21 @@ function renderHistory() {
 
 
 // ===================================
-// 5.2. MEMUAT HISTORY, GRAFIK, INDIKATOR
-// ===================================
-
-loadHistoryFromSupabase();
-loadChartDataFromSupabase();
-loadLatestReadingFromSupabase();
-loadCostDataFromSupabase();
-
-
-// ===================================
 // 6. EXPORT HISTORY KE CSV
 // ===================================
 
-exportButton.addEventListener("click", function () {
-
+exportButton.addEventListener("click", function() {
     const headers = [
         "No",
         "Waktu",
         "Tegangan (V)",
         "Arus (A)",
         "Daya (W)",
-        "Energi (KWH)",
-        "Frekuensi (HZ)",
+        "Energi (kWh)",
+        "Frekuensi (Hz)",
         "Cos Phi",
-        "Tarif (RP/KWH)",
-        "Estimasi Biaya (RP)"
+        "Tarif (Rp/kWh)",
+        "Estimasi Biaya (Rp)"
     ];
 
     const rows = historyData.map((item, index) => [
@@ -637,20 +661,29 @@ exportButton.addEventListener("click", function () {
 
 
 // ===================================
-// 7. AUTO REFRESH SETIAP 1 MENIT
+// 7. MEMUAT SEMUA DATA AWAL
 // ===================================
 
-setInterval(async () => {
-
-    console.log("Memperbarui data VOLTWatch...");
-
+async function loadAllDashboardData() {
     await Promise.all([
         loadHistoryFromSupabase(),
         loadChartDataFromSupabase(),
         loadLatestReadingFromSupabase(),
         loadCostDataFromSupabase()
     ]);
+}
+
+loadAllDashboardData();
+
+
+// ===================================
+// 8. AUTO REFRESH SETIAP 1 MENIT
+// ===================================
+
+setInterval(async function() {
+    console.log("Memperbarui data VOLTWatch...");
+
+    await loadAllDashboardData();
 
     console.log("Pembaruan otomatis selesai.");
-
 }, 60000);

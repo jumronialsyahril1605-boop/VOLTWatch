@@ -3,52 +3,173 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>VOLTWatch - Electrical Monitoring</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-    <header>
-        <h1>VOLTWatch</h1>
-        <p>IoT Electrical Monitoring System</p>
+    <!-- HEADER -->
+    <header class="main-header">
+
+        <div class="header-brand">
+            <div class="brand-logo">V</div>
+
+            <div class="brand-info">
+                <h1>VOLTWatch</h1>
+                <p>IoT Electrical Monitoring System</p>
+            </div>
+        </div>
+
+        <div class="header-label">
+            ELECTRICAL MONITORING
+        </div>
+
     </header>
+
 
     <main>
 
-        <h2>Electrical Dashboard</h2>
-        <p>Monitoring Parameter Listrik 1 Phase</p>
+        <!-- DASHBOARD TITLE -->
+        <section class="page-heading">
 
-        <!-- MONITORING LISTRIK -->
-        <section class="dashboard">
+            <div>
+                <span class="section-tag">POWER MANAGEMENT</span>
 
-            <div class="card">
-                <h3>Tegangan</h3>
-                <h2 id="voltage">220 V</h2>
+                <h2>Electrical Dashboard</h2>
+
+                <p>Monitoring Parameter Listrik 1 Phase</p>
             </div>
 
-            <div class="card">
-                <h3>Arus</h3>
-                <h2 id="current">0.00 A</h2>
+        </section>
+
+
+        <!-- MONITORING PARAMETER -->
+        <section class="monitoring-section">
+
+            <div class="section-heading">
+                <h2>Parameter Monitoring</h2>
+                <p>Data pengukuran kelistrikan secara real-time</p>
             </div>
 
-            <div class="card">
-                <h3>Daya Aktif</h3>
-                <h2 id="power">0 W</h2>
-            </div>
 
-            <div class="card">
-                <h3>Energi</h3>
-                <h2 id="energy">0.00 kWh</h2>
-            </div>
+            <div class="dashboard">
 
-            <div class="card">
-                <h3>Frekuensi</h3>
-                <h2 id="frequency">50 Hz</h2>
-            </div>
+                <!-- TEGANGAN -->
+                <div class="card metric-card metric-voltage">
 
-            <div class="card">
-                <h3>Power Factor</h3>
-                <h2 id="pf">0.00</h2>
+                    <div class="metric-top">
+                        <span class="metric-label">Tegangan</span>
+                        <span class="metric-unit">V</span>
+                    </div>
+
+                    <h2 id="voltage">220</h2>
+
+                    <p class="metric-description">Voltage</p>
+
+                    <div class="mini-chart">
+                        <canvas id="voltageChart"></canvas>
+                    </div>
+
+                </div>
+
+
+                <!-- ARUS -->
+                <div class="card metric-card metric-current">
+
+                    <div class="metric-top">
+                        <span class="metric-label">Arus</span>
+                        <span class="metric-unit">A</span>
+                    </div>
+
+                    <h2 id="current">0.00</h2>
+
+                    <p class="metric-description">Current</p>
+
+                    <div class="mini-chart">
+                        <canvas id="currentChart"></canvas>
+                    </div>
+
+                </div>
+
+
+                <!-- DAYA AKTIF -->
+                <div class="card metric-card metric-power">
+
+                    <div class="metric-top">
+                        <span class="metric-label">Daya Aktif</span>
+                        <span class="metric-unit">W</span>
+                    </div>
+
+                    <h2 id="power">0</h2>
+
+                    <p class="metric-description">Active Power</p>
+
+                    <div class="mini-chart">
+                        <canvas id="powerChart"></canvas>
+                    </div>
+
+                </div>
+
+
+                <!-- ENERGI -->
+                <div class="card metric-card metric-energy">
+
+                    <div class="metric-top">
+                        <span class="metric-label">Energi</span>
+                        <span class="metric-unit">kWh</span>
+                    </div>
+
+                    <h2 id="energy">0.00</h2>
+
+                    <p class="metric-description">Energy Consumption</p>
+
+                    <div class="mini-chart">
+                        <canvas id="energyChart"></canvas>
+                    </div>
+
+                </div>
+
+
+                <!-- FREKUENSI -->
+                <div class="card metric-card metric-frequency">
+
+                    <div class="metric-top">
+                        <span class="metric-label">Frekuensi</span>
+                        <span class="metric-unit">Hz</span>
+                    </div>
+
+                    <h2 id="frequency">50.0</h2>
+
+                    <p class="metric-description">Frequency</p>
+
+                    <div class="mini-chart">
+                        <canvas id="frequencyChart"></canvas>
+                    </div>
+
+                </div>
+
+
+                <!-- POWER FACTOR -->
+                <div class="card metric-card metric-pf">
+
+                    <div class="metric-top">
+                        <span class="metric-label">Power Factor</span>
+                        <span class="metric-unit">PF</span>
+                    </div>
+
+                    <h2 id="pf">0.00</h2>
+
+                    <p class="metric-description">Cos Phi</p>
+
+                    <div class="mini-chart">
+                        <canvas id="pfChart"></canvas>
+                    </div>
+
+                </div>
+
             </div>
 
         </section>
@@ -57,80 +178,64 @@
         <!-- ESTIMASI BIAYA LISTRIK -->
         <section class="cost-section">
 
-            <h2>Estimasi Biaya Pemakaian Listrik</h2>
-            <p>Perhitungan estimasi biaya berdasarkan energi yang digunakan</p>
-
-            <div class="dashboard">
-
-                <div class="card">
-                    <h3>Biaya Hari Ini</h3>
-                    <h2 id="dailyCost">Rp0</h2>
-                </div>
-
-                <div class="card">
-                    <h3>Biaya Bulan Ini</h3>
-                    <h2 id="monthlyCost">Rp0</h2>
-                </div>
-
-                <div class="card">
-                    <h3>Total Energi</h3>
-                    <h2 id="totalEnergy">0.00 kWh</h2>
-                </div>
-
-            </div>
-
-            <div class="card tariff-card">
-                <h3>Pengaturan Tarif Listrik</h3>
-
-                <label for="tariff">
-                    Tarif Listrik (Rp/kWh)
-                </label>
-
-                <input
-                    type="number"
-                    id="tariff"
-                    value="1444.70"
-                    min="0"
-                    step="0.01"
-                >
+            <div class="section-heading">
+                <h2>Estimasi Biaya Pemakaian Listrik</h2>
 
                 <p>
-                    Tarif dapat diubah sesuai golongan pelanggan listrik.
+                    Perhitungan estimasi biaya berdasarkan energi yang digunakan
                 </p>
             </div>
 
-        </section>
+
+            <div class="dashboard cost-dashboard">
+
+                <div class="card cost-card">
+                    <h3>Biaya Hari Ini</h3>
+                    <h2 id="dailyCost">Rp0</h2>
+                    <p>Daily Electricity Cost</p>
+                </div>
 
 
-        <!-- GRAFIK MONITORING LISTRIK -->
-        <section class="graph-section">
+                <div class="card cost-card">
+                    <h3>Biaya Bulan Ini</h3>
+                    <h2 id="monthlyCost">Rp0</h2>
+                    <p>Monthly Electricity Cost</p>
+                </div>
 
-            <h2>Grafik Monitoring Listrik</h2>
-            <p>Grafik perubahan parameter listrik secara berkala</p>
 
-            <div class="card graph-card">
-                <h3>Grafik Tegangan (Volt)</h3>
-                <canvas id="voltageChart"></canvas>
+                <div class="card cost-card">
+                    <h3>Total Energi</h3>
+                    <h2 id="totalEnergy">0.00 kWh</h2>
+                    <p>Total Energy Consumption</p>
+                </div>
+
             </div>
 
-            <div class="card graph-card">
-                <h3>Grafik Arus (Ampere)</h3>
-                <canvas id="currentChart"></canvas>
-            </div>
 
-            <div class="card graph-card">
-                <h3>Grafik Daya Aktif (Watt)</h3>
-                <canvas id="powerChart"></canvas>
-            </div>
+            <!-- PENGATURAN TARIF -->
+            <div class="card tariff-card">
 
-            <div class="card graph-card">
-                <h3>Grafik Energi (kWh)</h3>
-                <canvas id="energyChart"></canvas>
-            </div>
+                <div class="tariff-heading">
+                    <h3>Pengaturan Tarif Listrik</h3>
+                    <p>Atur tarif sesuai golongan pelanggan listrik</p>
+                </div>
 
-            <div class="card graph-card">
-                <h3>Grafik Cos Phi (Power Factor)</h3>
-                <canvas id="pfChart"></canvas>
+                <div class="tariff-input-group">
+
+                    <label for="tariff">
+                        Tarif Listrik (Rp/kWh)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="tariff"
+                        value="1444.70"
+                        min="0"
+                        step="0.01"
+                    >
+
+                </div>
+
             </div>
 
         </section>
@@ -139,18 +244,30 @@
         <!-- HISTORY MONITORING -->
         <section class="history-section">
 
-            <h2>History Monitoring</h2>
-            <p>Riwayat pencatatan parameter listrik dan estimasi biaya</p>
+            <div class="section-heading">
+                <h2>History Monitoring</h2>
+
+                <p>
+                    Riwayat pencatatan parameter listrik dan estimasi biaya
+                </p>
+            </div>
+
 
             <div class="card history-card">
 
                 <div class="history-header">
-                    <h3>Data Monitoring Listrik</h3>
+
+                    <div>
+                        <h3>Data Monitoring Listrik</h3>
+                        <p>Riwayat pengukuran tersimpan</p>
+                    </div>
 
                     <button id="exportCSV">
                         Export CSV
                     </button>
+
                 </div>
+
 
                 <div class="table-container">
 
@@ -171,11 +288,13 @@
                         </thead>
 
                         <tbody id="historyTable">
+
                             <tr>
                                 <td colspan="9">
                                     Belum ada data monitoring
                                 </td>
                             </tr>
+
                         </tbody>
 
                     </table>
