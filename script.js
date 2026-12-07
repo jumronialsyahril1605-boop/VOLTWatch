@@ -10,7 +10,6 @@
 
 const SUPABASE_URL = "https://icaxgrrfyezktkcxhplj.supabase.co";
 
-// API Key publishable yang benar
 const SUPABASE_KEY = "sb_publishable_nwTGjj5lCyzkl1LIohEvMw_Lc1aI2a3";
 
 const supabaseClient = window.supabase.createClient(
@@ -236,14 +235,11 @@ function createMiniChart(canvasId, label, color) {
             datasets: [{
                 label: label,
                 data: [],
-
                 borderColor: color,
                 backgroundColor: color + "22",
-
                 borderWidth: 2.5,
                 fill: true,
                 tension: 0.4,
-
                 pointRadius: 0,
                 pointHoverRadius: 5,
                 pointHoverBackgroundColor: color,
@@ -257,7 +253,7 @@ function createMiniChart(canvasId, label, color) {
             maintainAspectRatio: false,
 
             animation: {
-                duration: 500
+                duration: 300
             },
 
             interaction: {
@@ -375,18 +371,17 @@ async function loadChartDataFromSupabase() {
         return;
     }
 
-    // Mengurutkan data dari waktu terlama ke terbaru
     const chartData = [...data].reverse();
 
     const labels = chartData.map(item =>
         new Date(item.created_at).toLocaleTimeString("id-ID", {
             timeZone: "Asia/Jakarta",
             hour: "2-digit",
-            minute: "2-digit"
+            minute: "2-digit",
+            second: "2-digit"
         })
     );
 
-    // Mengambil nilai setiap parameter
     const voltageData = chartData.map(item =>
         Number(item.voltage_V ?? 0)
     );
@@ -411,7 +406,6 @@ async function loadChartDataFromSupabase() {
         Number(item.power_factor ?? 0)
     );
 
-    // Memasukkan data ke enam grafik
     const charts = [
         [voltageChart, voltageData],
         [currentChart, currentData],
@@ -427,7 +421,7 @@ async function loadChartDataFromSupabase() {
         chart.data.labels = labels;
         chart.data.datasets[0].data = values;
 
-        chart.update();
+        chart.update("none");
     });
 
     console.log(
@@ -673,17 +667,52 @@ async function loadAllDashboardData() {
     ]);
 }
 
+
+// ===================================
+// 8. REFRESH PARAMETER DAN GRAFIK
+// SETIAP 5 DETIK
+// ===================================
+
+async function refreshLiveDashboard() {
+
+    console.log("Memperbarui parameter VOLTWatch...");
+
+    await Promise.all([
+        loadLatestReadingFromSupabase(),
+        loadChartDataFromSupabase()
+    ]);
+
+    console.log("Pembaruan parameter selesai.");
+}
+
+
+// ===================================
+// 9. REFRESH HISTORY DAN BIAYA
+// SETIAP 60 DETIK
+// ===================================
+
+async function refreshHistoryAndCost() {
+
+    console.log("Memperbarui History dan rekap biaya...");
+
+    await Promise.all([
+        loadHistoryFromSupabase(),
+        loadCostDataFromSupabase()
+    ]);
+
+    console.log("Pembaruan History dan biaya selesai.");
+}
+
+
+// ===================================
+// 10. MENJALANKAN DASHBOARD
+// ===================================
+
+// Memuat seluruh data saat dashboard dibuka
 loadAllDashboardData();
 
+// Parameter dan grafik setiap 5 detik
+setInterval(refreshLiveDashboard, 5000);
 
-// ===================================
-// 8. AUTO REFRESH SETIAP 1 MENIT
-// ===================================
-
-setInterval(async function() {
-    console.log("Memperbarui data VOLTWatch...");
-
-    await loadAllDashboardData();
-
-    console.log("Pembaruan otomatis selesai.");
-}, 60000);
+// History dan biaya setiap 60 detik
+setInterval(refreshHistoryAndCost, 60000);
