@@ -1,6 +1,6 @@
 // ===================================
 // VOLTWatch - IoT ELECTRICAL MONITORING
-// Supabase | Mini Charts | Focus Popup | History | Cost
+// Supabase | Mini Charts | Focus Popup | History | Cost | XLSX
 // ===================================
 
 
@@ -52,10 +52,8 @@ const totalEnergy = document.getElementById("totalEnergy");
 
 let energyToday = 0;
 let energyMonth = 0;
-
 let savedDailyCost = 0;
 let savedMonthlyCost = 0;
-
 let customTariff = false;
 
 
@@ -80,13 +78,8 @@ function calculateCost() {
     const tariff = Number(tariffInput.value) || 0;
 
     if (customTariff) {
-        dailyCost.textContent = formatRupiah(
-            energyToday * tariff
-        );
-
-        monthlyCost.textContent = formatRupiah(
-            energyMonth * tariff
-        );
+        dailyCost.textContent = formatRupiah(energyToday * tariff);
+        monthlyCost.textContent = formatRupiah(energyMonth * tariff);
     } else {
         dailyCost.textContent = formatRupiah(savedDailyCost);
         monthlyCost.textContent = formatRupiah(savedMonthlyCost);
@@ -139,10 +132,7 @@ async function loadCostDataFromSupabase() {
         .order("reading_date", { ascending: true });
 
     if (error) {
-        console.error(
-            "Gagal mengambil rekap biaya harian:",
-            error.message
-        );
+        console.error("Gagal mengambil rekap biaya harian:", error.message);
         return;
     }
 
@@ -161,14 +151,12 @@ async function loadCostDataFromSupabase() {
         : 0;
 
     energyMonth = summaries.reduce(
-        (total, item) =>
-            total + Number(item.total_energy_kwh ?? 0),
+        (total, item) => total + Number(item.total_energy_kwh ?? 0),
         0
     );
 
     savedMonthlyCost = summaries.reduce(
-        (total, item) =>
-            total + Number(item.total_cost_rp ?? 0),
+        (total, item) => total + Number(item.total_cost_rp ?? 0),
         0
     );
 
@@ -196,7 +184,7 @@ async function loadCostDataFromSupabase() {
 // 1.5. PERUBAHAN TARIF LISTRIK
 // ===================================
 
-tariffInput.addEventListener("input", function () {
+tariffInput.addEventListener("input", function() {
     customTariff = true;
     calculateCost();
 });
@@ -264,8 +252,6 @@ const chartConfigurations = {
     }
 };
 
-
-// Menyimpan data grafik terbaru
 let latestChartLabels = [];
 
 let latestChartValues = {
@@ -305,7 +291,6 @@ function createMiniChart(canvasId, label, color) {
 
     return new Chart(canvas, {
         type: "line",
-
         data: {
             labels: [],
             datasets: [{
@@ -316,13 +301,11 @@ function createMiniChart(canvasId, label, color) {
                 borderWidth: 2.5,
                 fill: true,
                 tension: 0.4,
-
                 pointRadius: 2,
                 pointHoverRadius: 6,
                 pointBackgroundColor: color,
                 pointBorderColor: "#ffffff",
                 pointBorderWidth: 1,
-
                 pointHoverBackgroundColor: color,
                 pointHoverBorderColor: "#ffffff",
                 pointHoverBorderWidth: 2
@@ -373,7 +356,6 @@ function createMiniChart(canvasId, label, color) {
             scales: {
                 x: {
                     display: false,
-
                     grid: {
                         display: false
                     }
@@ -386,18 +368,16 @@ function createMiniChart(canvasId, label, color) {
                     ticks: {
                         display: true,
                         color: "#a8bdd2",
-
                         font: {
                             size: 9
                         },
-
                         maxTicksLimit: 4,
                         padding: 4
                     },
 
                     grid: {
                         display: true,
-                        color: "rgba(148, 163, 184, 0.12)",
+                        color: "rgba(148,163,184,.12)",
                         drawBorder: false
                     },
 
@@ -415,46 +395,16 @@ function createMiniChart(canvasId, label, color) {
 // 4. MEMBUAT ENAM GRAFIK MINI
 // ===================================
 
-voltageChart = createMiniChart(
-    "voltageChart",
-    "Tegangan (V)",
-    "#22d3ee"
-);
-
-currentChart = createMiniChart(
-    "currentChart",
-    "Arus (A)",
-    "#34d399"
-);
-
-powerChart = createMiniChart(
-    "powerChart",
-    "Daya (W)",
-    "#fbbf24"
-);
-
-energyChart = createMiniChart(
-    "energyChart",
-    "Energi (kWh)",
-    "#a78bfa"
-);
-
-frequencyChart = createMiniChart(
-    "frequencyChart",
-    "Frekuensi (Hz)",
-    "#60a5fa"
-);
-
-pfChart = createMiniChart(
-    "pfChart",
-    "Power Factor",
-    "#f472b6"
-);
+voltageChart = createMiniChart("voltageChart", "Tegangan (V)", "#22d3ee");
+currentChart = createMiniChart("currentChart", "Arus (A)", "#34d399");
+powerChart = createMiniChart("powerChart", "Daya (W)", "#fbbf24");
+energyChart = createMiniChart("energyChart", "Energi (kWh)", "#a78bfa");
+frequencyChart = createMiniChart("frequencyChart", "Frekuensi (Hz)", "#60a5fa");
+pfChart = createMiniChart("pfChart", "Power Factor", "#f472b6");
 
 
 // ===================================
 // 4.1. MENGHUBUNGKAN GRAFIK MINI
-// DENGAN NAMA PARAMETER
 // ===================================
 
 const miniCharts = {
@@ -485,19 +435,16 @@ function createLargeChart(chartKey) {
             datasets: [{
                 label: config.label,
                 data: [...latestChartValues[chartKey]],
-
                 borderColor: config.color,
                 backgroundColor: config.color + "20",
                 borderWidth: 3,
                 fill: true,
                 tension: 0.35,
-
                 pointRadius: 3,
                 pointHoverRadius: 7,
                 pointBackgroundColor: config.color,
                 pointBorderColor: "#ffffff",
                 pointBorderWidth: 1.5,
-
                 pointHoverBackgroundColor: config.color,
                 pointHoverBorderColor: "#ffffff",
                 pointHoverBorderWidth: 2
@@ -571,11 +518,11 @@ function createLargeChart(chartKey) {
                     },
 
                     grid: {
-                        color: "rgba(148, 163, 184, 0.10)"
+                        color: "rgba(148,163,184,.10)"
                     },
 
                     border: {
-                        color: "rgba(148, 163, 184, 0.2)"
+                        color: "rgba(148,163,184,.2)"
                     }
                 },
 
@@ -597,11 +544,11 @@ function createLargeChart(chartKey) {
                     },
 
                     grid: {
-                        color: "rgba(148, 163, 184, 0.12)"
+                        color: "rgba(148,163,184,.12)"
                     },
 
                     border: {
-                        color: "rgba(148, 163, 184, 0.2)"
+                        color: "rgba(148,163,184,.2)"
                     }
                 }
             }
@@ -619,24 +566,17 @@ function openChartModal(chartKey) {
 
     if (!config) return;
 
-    // Tutup grafik sebelumnya jika masih ada
     if (modalChart) {
         modalChart.destroy();
         modalChart = null;
     }
 
     activeModalChartKey = chartKey;
-
-    // Mengubah judul popup
     modalChartTitle.textContent = config.title;
 
-    // Menampilkan popup
     chartModal.classList.add("active");
-
-    // Mencegah halaman belakang ikut bergulir
     document.body.style.overflow = "hidden";
 
-    // Membuat grafik besar
     modalChart = createLargeChart(chartKey);
 
     console.log("Popup grafik dibuka:", config.title);
@@ -649,7 +589,6 @@ function openChartModal(chartKey) {
 
 function closeChartModal() {
     chartModal.classList.remove("active");
-
     document.body.style.overflow = "";
 
     if (modalChart) {
@@ -662,23 +601,14 @@ function closeChartModal() {
     console.log("Popup grafik ditutup");
 }
 
+closeChartModalButton.addEventListener("click", closeChartModal);
 
-// Tombol X
-closeChartModalButton.addEventListener(
-    "click",
-    closeChartModal
-);
-
-
-// Klik area gelap di luar popup
 chartModal.addEventListener("click", function(event) {
     if (event.target === chartModal) {
         closeChartModal();
     }
 });
 
-
-// Tombol Escape pada keyboard
 document.addEventListener("keydown", function(event) {
     if (
         event.key === "Escape" &&
@@ -709,9 +639,7 @@ Object.entries(chartConfigurations).forEach(([key, config]) => {
 // ===================================
 
 function updateLargeChart() {
-    if (!modalChart || !activeModalChartKey) {
-        return;
-    }
+    if (!modalChart || !activeModalChartKey) return;
 
     modalChart.data.labels = [...latestChartLabels];
 
@@ -743,10 +671,7 @@ async function loadChartDataFromSupabase() {
         .limit(100);
 
     if (error) {
-        console.error(
-            "Gagal mengambil data grafik:",
-            error.message
-        );
+        console.error("Gagal mengambil data grafik:", error.message);
         return;
     }
 
@@ -766,31 +691,13 @@ async function loadChartDataFromSupabase() {
         })
     );
 
-    const voltageData = chartData.map(item =>
-        Number(item.voltage_V ?? 0)
-    );
+    const voltageData = chartData.map(item => Number(item.voltage_V ?? 0));
+    const currentData = chartData.map(item => Number(item.current_A ?? 0));
+    const powerData = chartData.map(item => Number(item.power_W ?? 0));
+    const energyData = chartData.map(item => Number(item.energy_KWH ?? 0));
+    const frequencyData = chartData.map(item => Number(item.frequency_HZ ?? 0));
+    const pfData = chartData.map(item => Number(item.power_factor ?? 0));
 
-    const currentData = chartData.map(item =>
-        Number(item.current_A ?? 0)
-    );
-
-    const powerData = chartData.map(item =>
-        Number(item.power_W ?? 0)
-    );
-
-    const energyData = chartData.map(item =>
-        Number(item.energy_KWH ?? 0)
-    );
-
-    const frequencyData = chartData.map(item =>
-        Number(item.frequency_HZ ?? 0)
-    );
-
-    const pfData = chartData.map(item =>
-        Number(item.power_factor ?? 0)
-    );
-
-    // Simpan data terbaru untuk popup
     latestChartLabels = labels;
 
     latestChartValues = {
@@ -802,7 +709,6 @@ async function loadChartDataFromSupabase() {
         pf: pfData
     };
 
-    // Perbarui enam grafik mini
     const chartDataList = [
         [voltageChart, voltageData],
         [currentChart, currentData],
@@ -817,17 +723,12 @@ async function loadChartDataFromSupabase() {
 
         chart.data.labels = labels;
         chart.data.datasets[0].data = values;
-
         chart.update("none");
     });
 
-    // Jika popup sedang terbuka, grafik besar ikut diperbarui
     updateLargeChart();
 
-    console.log(
-        "Enam grafik mini berhasil diperbarui:",
-        chartData
-    );
+    console.log("Enam grafik mini berhasil diperbarui:", chartData);
 }
 
 
@@ -851,10 +752,7 @@ async function loadLatestReadingFromSupabase() {
         .limit(1);
 
     if (error) {
-        console.error(
-            "Gagal mengambil indikator utama:",
-            error.message
-        );
+        console.error("Gagal mengambil indikator utama:", error.message);
         return;
     }
 
@@ -893,6 +791,7 @@ async function loadLatestReadingFromSupabase() {
 
 const historyTable = document.getElementById("historyTable");
 const exportButton = document.getElementById("exportCSV");
+const exportXLSXButton = document.getElementById("exportXLSX");
 
 let historyData = [];
 
@@ -950,8 +849,6 @@ async function loadHistoryFromSupabase() {
     }
 
     const rawHistory = data || [];
-
-    // Ambil hanya satu data terbaru untuk setiap menit WIB
     const minuteMap = new Map();
 
     rawHistory.forEach(item => {
@@ -1010,12 +907,9 @@ function renderHistory() {
     if (historyData.length === 0) {
         historyTable.innerHTML = `
             <tr>
-                <td colspan="9">
-                    Belum ada data monitoring di Supabase
-                </td>
+                <td colspan="9">Belum ada data monitoring di Supabase</td>
             </tr>
         `;
-
         return;
     }
 
@@ -1034,9 +928,7 @@ function renderHistory() {
             <td>
                 ${formatRupiah(item.cost)}
                 <br>
-                <small>
-                    Tarif: ${formatRupiah(item.tariff)}/kWh
-                </small>
+                <small>Tarif: ${formatRupiah(item.tariff)}/kWh</small>
             </td>
         `;
 
@@ -1050,6 +942,12 @@ function renderHistory() {
 // ===================================
 
 exportButton.addEventListener("click", function() {
+
+    if (historyData.length === 0) {
+        alert("Belum ada data History untuk diekspor.");
+        return;
+    }
+
     const headers = [
         "No",
         "Waktu",
@@ -1063,23 +961,28 @@ exportButton.addEventListener("click", function() {
         "Estimasi Biaya (Rp)"
     ];
 
+    const escapeCSV = function(value) {
+        const text = String(value ?? "");
+        return '"' + text.replace(/"/g, '""') + '"';
+    };
+
     const rows = historyData.map((item, index) => [
         index + 1,
         item.time,
-        item.voltage,
-        item.current,
-        item.power,
-        item.energy,
-        item.frequency,
-        item.pf,
+        item.voltage.toFixed(1),
+        item.current.toFixed(2),
+        item.power.toFixed(0),
+        item.energy.toFixed(2),
+        item.frequency.toFixed(1),
+        item.pf.toFixed(2),
         item.tariff.toFixed(2),
         item.cost.toFixed(2)
     ]);
 
     const csvContent = [
-        headers.join(";"),
-        ...rows.map(row => row.join(";"))
-    ].join("\n");
+        headers.map(escapeCSV).join(";"),
+        ...rows.map(row => row.map(escapeCSV).join(";"))
+    ].join("\r\n");
 
     const blob = new Blob(
         ["\uFEFF" + csvContent],
@@ -1096,7 +999,203 @@ exportButton.addEventListener("click", function() {
     link.click();
     document.body.removeChild(link);
 
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    console.log("Export CSV berhasil.");
+});
+
+
+// ===================================
+// 7.1. EXPORT HISTORY KE EXCEL XLSX
+// FORMAT TABEL PROFESIONAL
+// ===================================
+
+exportXLSXButton.addEventListener("click", async function() {
+
+    if (historyData.length === 0) {
+        alert("Belum ada data History untuk diekspor.");
+        return;
+    }
+
+    if (typeof ExcelJS === "undefined") {
+        alert("Library Excel belum berhasil dimuat. Periksa koneksi internet.");
+        return;
+    }
+
+    try {
+        exportXLSXButton.disabled = true;
+        exportXLSXButton.textContent = "Memproses...";
+
+        const workbook = new ExcelJS.Workbook();
+
+        workbook.creator = "VOLTWatch";
+        workbook.subject = "Electrical Monitoring History";
+        workbook.title = "VOLTWatch History";
+        workbook.created = new Date();
+
+        const worksheet = workbook.addWorksheet("History Monitoring", {
+            views: [
+                { state: "frozen", ySplit: 1 }
+            ]
+        });
+
+        // HEADER KOLOM
+        worksheet.columns = [
+            { header: "No", key: "no", width: 8 },
+            { header: "Waktu", key: "time", width: 25 },
+            { header: "Tegangan (V)", key: "voltage", width: 17 },
+            { header: "Arus (A)", key: "current", width: 15 },
+            { header: "Daya (W)", key: "power", width: 15 },
+            { header: "Energi (kWh)", key: "energy", width: 17 },
+            { header: "Frekuensi (Hz)", key: "frequency", width: 18 },
+            { header: "Cos Phi", key: "pf", width: 13 },
+            { header: "Tarif (Rp/kWh)", key: "tariff", width: 21 },
+            { header: "Estimasi Biaya (Rp)", key: "cost", width: 24 }
+        ];
+
+        // STYLE HEADER
+        const headerRow = worksheet.getRow(1);
+
+        headerRow.height = 30;
+
+        headerRow.eachCell(cell => {
+            cell.font = {
+                name: "Arial",
+                size: 11,
+                bold: true,
+                color: { argb: "FFFFFFFF" }
+            };
+
+            cell.fill = {
+                type: "pattern",
+                pattern: "solid",
+                fgColor: { argb: "FF12304A" }
+            };
+
+            cell.alignment = {
+                horizontal: "center",
+                vertical: "middle",
+                wrapText: true
+            };
+
+            cell.border = {
+                top: { style: "thin", color: { argb: "FF22D3EE" } },
+                bottom: { style: "thin", color: { argb: "FF22D3EE" } },
+                left: { style: "thin", color: { argb: "FFD1D5DB" } },
+                right: { style: "thin", color: { argb: "FFD1D5DB" } }
+            };
+        });
+
+        // MEMASUKKAN DATA HISTORY
+        historyData.forEach((item, index) => {
+            worksheet.addRow({
+                no: index + 1,
+                time: item.time,
+                voltage: item.voltage,
+                current: item.current,
+                power: item.power,
+                energy: item.energy,
+                frequency: item.frequency,
+                pf: item.pf,
+                tariff: item.tariff,
+                cost: item.cost
+            });
+        });
+
+        // FORMAT SELURUH DATA
+        worksheet.eachRow((row, rowNumber) => {
+            if (rowNumber === 1) return;
+
+            row.height = 23;
+
+            row.eachCell(cell => {
+                cell.font = {
+                    name: "Arial",
+                    size: 10,
+                    color: { argb: "FF1F2937" }
+                };
+
+                cell.alignment = {
+                    horizontal: "center",
+                    vertical: "middle"
+                };
+
+                cell.border = {
+                    bottom: {
+                        style: "thin",
+                        color: { argb: "FFE2E8F0" }
+                    },
+                    left: {
+                        style: "thin",
+                        color: { argb: "FFE2E8F0" }
+                    },
+                    right: {
+                        style: "thin",
+                        color: { argb: "FFE2E8F0" }
+                    }
+                };
+            });
+
+            // Warna baris selang-seling
+            if (rowNumber % 2 === 0) {
+                row.eachCell(cell => {
+                    cell.fill = {
+                        type: "pattern",
+                        pattern: "solid",
+                        fgColor: { argb: "FFF1F5F9" }
+                    };
+                });
+            }
+        });
+
+        // FORMAT ANGKA
+        worksheet.getColumn("voltage").numFmt = "0.0";
+        worksheet.getColumn("current").numFmt = "0.00";
+        worksheet.getColumn("power").numFmt = "0";
+        worksheet.getColumn("energy").numFmt = "0.00";
+        worksheet.getColumn("frequency").numFmt = "0.0";
+        worksheet.getColumn("pf").numFmt = "0.00";
+        worksheet.getColumn("tariff").numFmt = '"Rp" #,##0.00';
+        worksheet.getColumn("cost").numFmt = '"Rp" #,##0.00';
+
+        // FILTER PADA HEADER
+        worksheet.autoFilter = {
+            from: "A1",
+            to: "J1"
+        };
+
+        // GENERATE FILE EXCEL
+        const buffer = await workbook.xlsx.writeBuffer();
+
+        const blob = new Blob(
+            [buffer],
+            {
+                type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "VOLTWatch_History.xlsx";
+
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        console.log("Export Excel berhasil.");
+
+    } catch (error) {
+        console.error("Gagal membuat file Excel:", error);
+        alert("Export Excel gagal. Silakan periksa koneksi internet dan coba kembali.");
+
+    } finally {
+        exportXLSXButton.disabled = false;
+        exportXLSXButton.textContent = "Export Excel";
+    }
 });
 
 
@@ -1152,11 +1251,8 @@ async function refreshHistoryAndCost() {
 // 11. MENJALANKAN DASHBOARD
 // ===================================
 
-// Memuat seluruh data saat dashboard dibuka
 loadAllDashboardData();
 
-// Parameter dan grafik setiap 5 detik
 setInterval(refreshLiveDashboard, 5000);
 
-// History dan biaya setiap 60 detik
 setInterval(refreshHistoryAndCost, 60000);

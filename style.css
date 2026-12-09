@@ -26,8 +26,8 @@ body {
     font-family: Arial, sans-serif;
     color: var(--white);
     background:
-        radial-gradient(ellipse at 10% 0%, rgba(8, 145, 178, 0.15), transparent 35%),
-        radial-gradient(ellipse at 90% 20%, rgba(37, 99, 235, 0.12), transparent 35%),
+        radial-gradient(ellipse at 10% 0%, rgba(8,145,178,.15), transparent 35%),
+        radial-gradient(ellipse at 90% 20%, rgba(37,99,235,.12), transparent 35%),
         linear-gradient(145deg, #080f1d, #0b1729 55%, #080f1d);
 }
 
@@ -42,7 +42,7 @@ body {
     background: linear-gradient(120deg, #183653, #0e192b);
     border: 1px solid var(--border);
     border-radius: 18px;
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+    box-shadow: 0 12px 35px rgba(0,0,0,.22);
 }
 
 .header-brand {
@@ -62,7 +62,7 @@ body {
     color: #061521;
     font-size: 25px;
     font-weight: 900;
-    box-shadow: 0 0 22px rgba(34, 211, 238, 0.2);
+    box-shadow: 0 0 22px rgba(34,211,238,.2);
 }
 
 .brand-info h1 {
@@ -83,9 +83,9 @@ body {
     letter-spacing: 2px;
     font-weight: bold;
     padding: 10px 15px;
-    border: 1px solid rgba(34, 211, 238, 0.25);
+    border: 1px solid rgba(34,211,238,.25);
     border-radius: 8px;
-    background: rgba(34, 211, 238, 0.05);
+    background: rgba(34,211,238,.05);
 }
 
 /* MAIN HEADING */
@@ -138,7 +138,7 @@ body {
     background: linear-gradient(145deg, #172b45, #101d30);
     border: 1px solid var(--border);
     border-radius: 17px;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 8px 25px rgba(0,0,0,.2);
 }
 
 /* METRIC CARDS */
@@ -150,9 +150,9 @@ body {
     min-height: 245px;
     padding: 22px;
     background:
-        radial-gradient(circle at 100% 0%, rgba(34, 211, 238, 0.09), transparent 42%),
+        radial-gradient(circle at 100% 0%, rgba(34,211,238,.09), transparent 42%),
         linear-gradient(145deg, #172b45, #101d30);
-    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
 }
 
 .metric-card::before {
@@ -163,7 +163,7 @@ body {
     width: 4px;
     height: 100%;
     background: var(--card-accent, var(--cyan));
-    opacity: 0.9;
+    opacity: .9;
 }
 
 .metric-card::after {
@@ -175,41 +175,22 @@ body {
     top: -65px;
     border-radius: 50%;
     background: var(--card-accent, var(--cyan));
-    opacity: 0.06;
+    opacity: .06;
     pointer-events: none;
 }
 
 .metric-card:hover {
     transform: translateY(-5px);
     border-color: var(--card-accent, var(--cyan));
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 12px 32px rgba(0,0,0,.3);
 }
 
-/* ACCENT COLORS */
-
-.metric-card:nth-child(1) {
-    --card-accent: #22d3ee;
-}
-
-.metric-card:nth-child(2) {
-    --card-accent: #38bdf8;
-}
-
-.metric-card:nth-child(3) {
-    --card-accent: #fbbf24;
-}
-
-.metric-card:nth-child(4) {
-    --card-accent: #a78bfa;
-}
-
-.metric-card:nth-child(5) {
-    --card-accent: #34d399;
-}
-
-.metric-card:nth-child(6) {
-    --card-accent: #fb923c;
-}
+.metric-card:nth-child(1) { --card-accent: #22d3ee; }
+.metric-card:nth-child(2) { --card-accent: #38bdf8; }
+.metric-card:nth-child(3) { --card-accent: #fbbf24; }
+.metric-card:nth-child(4) { --card-accent: #a78bfa; }
+.metric-card:nth-child(5) { --card-accent: #34d399; }
+.metric-card:nth-child(6) { --card-accent: #fb923c; }
 
 .metric-top {
     display: flex;
@@ -257,7 +238,7 @@ body {
     height: 95px;
     margin-top: 15px;
     padding-top: 10px;
-    border-top: 1px solid rgba(148, 163, 184, 0.10);
+    border-top: 1px solid rgba(148,163,184,.10);
 }
 
 .mini-chart canvas {
@@ -282,8 +263,8 @@ body {
 .cost-card {
     padding: 23px;
     min-height: 135px;
-    border-top: 2px solid rgba(34, 211, 238, 0.5);
-    transition: transform 0.25s ease, border-color 0.25s ease;
+    border-top: 2px solid rgba(34,211,238,.5);
+    transition: transform .25s ease, border-color .25s ease;
 }
 
 .cost-card:hover {
@@ -356,10 +337,10 @@ body {
 
 .tariff-input-group input:focus {
     border-color: var(--cyan);
-    box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.08);
+    box-shadow: 0 0 0 3px rgba(34,211,238,.08);
 }
 
-/* GRAPH - FOR OPTIONAL GRAPH SECTION */
+/* GRAPH */
 
 .graph-card {
     padding: 24px;
@@ -403,21 +384,45 @@ body {
     margin: 0;
 }
 
-.history-header button {
-    padding: 12px 20px;
-    background: linear-gradient(135deg, #0891b2, #22d3ee);
-    color: #061521;
+/* EXPORT BUTTONS */
+
+.export-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.export-buttons button {
+    padding: 12px 18px;
     border: none;
     border-radius: 8px;
     font-weight: bold;
     cursor: pointer;
-    transition: 0.2s;
+    white-space: nowrap;
+    transition: .2s;
 }
 
-.history-header button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 18px rgba(34, 211, 238, 0.2);
+.csv-btn {
+    background: linear-gradient(135deg, #0891b2, #22d3ee);
+    color: #061521;
 }
+
+.xlsx-btn {
+    background: linear-gradient(135deg, #15803d, #4ade80);
+    color: white;
+}
+
+.export-buttons button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+    box-shadow: 0 5px 18px rgba(34,211,238,.15);
+}
+
+.export-buttons button:active {
+    transform: scale(.97);
+}
+
+/* TABLE */
 
 .table-container {
     width: 100%;
@@ -454,9 +459,7 @@ tbody tr:hover {
     background: #1b3049;
 }
 
-/* =========================================
-   POPUP GRAFIK BESAR
-========================================= */
+/* POPUP GRAFIK */
 
 .chart-modal {
     position: fixed;
@@ -466,7 +469,7 @@ tbody tr:hover {
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: rgba(2, 8, 18, 0.82);
+    background: rgba(2,8,18,.82);
     backdrop-filter: blur(8px);
 }
 
@@ -479,24 +482,17 @@ tbody tr:hover {
     width: min(900px, 100%);
     padding: 28px;
     background:
-        radial-gradient(circle at 100% 0%, rgba(34, 211, 238, 0.08), transparent 38%),
+        radial-gradient(circle at 100% 0%, rgba(34,211,238,.08), transparent 38%),
         linear-gradient(145deg, #172b45, #0d192b);
-    border: 1px solid rgba(34, 211, 238, 0.25);
+    border: 1px solid rgba(34,211,238,.25);
     border-radius: 18px;
-    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.55);
-    animation: modalAppear 0.22s ease-out;
+    box-shadow: 0 25px 80px rgba(0,0,0,.55);
+    animation: modalAppear .22s ease-out;
 }
 
 @keyframes modalAppear {
-    from {
-        opacity: 0;
-        transform: translateY(15px) scale(0.98);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
+    from { opacity: 0; transform: translateY(15px) scale(.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .chart-modal-header {
@@ -535,13 +531,13 @@ tbody tr:hover {
     align-items: center;
     justify-content: center;
     color: #cbd5e1;
-    background: rgba(148, 163, 184, 0.1);
+    background: rgba(148,163,184,.1);
     border: 1px solid var(--border);
     border-radius: 9px;
     font-size: 27px;
     line-height: 1;
     cursor: pointer;
-    transition: 0.2s;
+    transition: .2s;
 }
 
 .modal-close:hover {
@@ -555,8 +551,8 @@ tbody tr:hover {
     width: 100%;
     height: 380px;
     padding: 15px;
-    background: rgba(5, 15, 29, 0.45);
-    border: 1px solid rgba(148, 163, 184, 0.12);
+    background: rgba(5,15,29,.45);
+    border: 1px solid rgba(148,163,184,.12);
     border-radius: 12px;
 }
 
@@ -587,47 +583,33 @@ tbody tr:hover {
     display: inline-block;
     border-radius: 50%;
     background: #34d399;
-    box-shadow: 0 0 10px rgba(52, 211, 153, 0.7);
+    box-shadow: 0 0 10px rgba(52,211,153,.7);
 }
 
 /* TABLET */
 
 @media (max-width: 900px) {
-    body {
-        padding: 20px;
-    }
+    body { padding: 20px; }
 
     .dashboard {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .large-chart-container {
-        height: 330px;
-    }
+    .large-chart-container { height: 330px; }
 }
 
 /* MOBILE */
 
 @media (max-width: 600px) {
-    body {
-        padding: 14px;
-    }
+    body { padding: 14px; }
 
-    .main-header {
-        padding: 18px;
-    }
+    .main-header { padding: 18px; }
 
-    .brand-info h1 {
-        font-size: 21px;
-    }
+    .brand-info h1 { font-size: 21px; }
 
-    .header-label {
-        display: none;
-    }
+    .header-label { display: none; }
 
-    .page-heading h2 {
-        font-size: 25px;
-    }
+    .page-heading h2 { font-size: 25px; }
 
     .dashboard {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -639,13 +621,8 @@ tbody tr:hover {
         padding: 15px;
     }
 
-    .metric-card h2 {
-        font-size: 23px;
-    }
-
-    .metric-label {
-        font-size: 12px;
-    }
+    .metric-card h2 { font-size: 23px; }
+    .metric-label { font-size: 12px; }
 
     .metric-unit {
         font-size: 10px;
@@ -657,50 +634,36 @@ tbody tr:hover {
         margin-top: 12px;
     }
 
-    .mini-chart canvas {
-        height: 68px !important;
-    }
+    .mini-chart canvas { height: 68px !important; }
 
-    .cost-card {
-        padding: 16px;
-    }
-
-    .cost-card h2 {
-        font-size: 21px;
-    }
+    .cost-card { padding: 16px; }
+    .cost-card h2 { font-size: 21px; }
 
     .tariff-card {
         flex-direction: column;
         align-items: stretch;
     }
 
-    .tariff-input-group {
-        width: 100%;
-    }
+    .tariff-input-group { width: 100%; }
 
     .graph-card,
-    .history-card {
-        padding: 16px;
-    }
+    .history-card { padding: 16px; }
 
-    .graph-card canvas {
-        height: 230px !important;
-    }
+    .graph-card canvas { height: 230px !important; }
 
     .history-header {
         flex-direction: column;
         align-items: stretch;
     }
 
-    .history-header button {
+    .export-buttons {
         width: 100%;
+        flex-direction: column;
     }
 
-    /* POPUP DI HP */
+    .export-buttons button { width: 100%; }
 
-    .chart-modal {
-        padding: 12px;
-    }
+    .chart-modal { padding: 12px; }
 
     .chart-modal-content {
         padding: 18px 14px;
@@ -712,9 +675,7 @@ tbody tr:hover {
         margin-bottom: 18px;
     }
 
-    .chart-modal-header h2 {
-        font-size: 19px;
-    }
+    .chart-modal-header h2 { font-size: 19px; }
 
     .chart-modal-header p {
         font-size: 11px;
@@ -732,17 +693,10 @@ tbody tr:hover {
         padding: 8px;
     }
 
-    .chart-modal-footer {
-        font-size: 10px;
-    }
+    .chart-modal-footer { font-size: 10px; }
 }
 
 @media (max-width: 360px) {
-    .dashboard {
-        grid-template-columns: 1fr;
-    }
-
-    .large-chart-container {
-        height: 250px;
-    }
+    .dashboard { grid-template-columns: 1fr; }
+    .large-chart-container { height: 250px; }
 }
