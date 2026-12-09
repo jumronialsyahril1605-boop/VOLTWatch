@@ -13,7 +13,6 @@
 
     <!-- HEADER -->
     <header class="main-header">
-
         <div class="header-brand">
             <div class="brand-logo">V</div>
 
@@ -26,175 +25,124 @@
         <div class="header-label">
             ELECTRICAL MONITORING
         </div>
-
     </header>
-
 
     <main>
 
         <!-- DASHBOARD TITLE -->
         <section class="page-heading">
-
             <div>
                 <span class="section-tag">POWER MANAGEMENT</span>
-
                 <h2>Electrical Dashboard</h2>
-
                 <p>Monitoring Parameter Listrik 1 Phase</p>
             </div>
-
         </section>
-
 
         <!-- MONITORING PARAMETER -->
         <section class="monitoring-section">
-
             <div class="section-heading">
                 <h2>Parameter Monitoring</h2>
                 <p>Data pengukuran kelistrikan secara real-time</p>
             </div>
 
-
             <div class="dashboard">
 
                 <!-- TEGANGAN -->
                 <div class="card metric-card metric-voltage">
-
                     <div class="metric-top">
                         <span class="metric-label">Tegangan</span>
                         <span class="metric-unit">V</span>
                     </div>
-
                     <h2 id="voltage">220</h2>
-
                     <p class="metric-description">Voltage</p>
-
                     <div class="mini-chart">
                         <canvas id="voltageChart"></canvas>
                     </div>
-
                 </div>
-
 
                 <!-- ARUS -->
                 <div class="card metric-card metric-current">
-
                     <div class="metric-top">
                         <span class="metric-label">Arus</span>
                         <span class="metric-unit">A</span>
                     </div>
-
                     <h2 id="current">0.00</h2>
-
                     <p class="metric-description">Current</p>
-
                     <div class="mini-chart">
                         <canvas id="currentChart"></canvas>
                     </div>
-
                 </div>
-
 
                 <!-- DAYA AKTIF -->
                 <div class="card metric-card metric-power">
-
                     <div class="metric-top">
                         <span class="metric-label">Daya Aktif</span>
                         <span class="metric-unit">W</span>
                     </div>
-
                     <h2 id="power">0</h2>
-
                     <p class="metric-description">Active Power</p>
-
                     <div class="mini-chart">
                         <canvas id="powerChart"></canvas>
                     </div>
-
                 </div>
-
 
                 <!-- ENERGI -->
                 <div class="card metric-card metric-energy">
-
                     <div class="metric-top">
                         <span class="metric-label">Energi</span>
                         <span class="metric-unit">kWh</span>
                     </div>
-
                     <h2 id="energy">0.00</h2>
-
                     <p class="metric-description">Energy Consumption</p>
-
                     <div class="mini-chart">
                         <canvas id="energyChart"></canvas>
                     </div>
-
                 </div>
-
 
                 <!-- FREKUENSI -->
                 <div class="card metric-card metric-frequency">
-
                     <div class="metric-top">
                         <span class="metric-label">Frekuensi</span>
                         <span class="metric-unit">Hz</span>
                     </div>
-
                     <h2 id="frequency">50.0</h2>
-
                     <p class="metric-description">Frequency</p>
-
                     <div class="mini-chart">
                         <canvas id="frequencyChart"></canvas>
                     </div>
-
                 </div>
-
 
                 <!-- POWER FACTOR -->
                 <div class="card metric-card metric-pf">
-
                     <div class="metric-top">
                         <span class="metric-label">Power Factor</span>
                         <span class="metric-unit">PF</span>
                     </div>
-
                     <h2 id="pf">0.00</h2>
-
                     <p class="metric-description">Cos Phi</p>
-
                     <div class="mini-chart">
                         <canvas id="pfChart"></canvas>
                     </div>
-
                 </div>
 
             </div>
-
         </section>
-
 
         <!-- ESTIMASI BIAYA LISTRIK -->
         <section class="cost-section">
-
             <div class="section-heading">
                 <h2>Estimasi Biaya Pemakaian Listrik</h2>
-
                 <p>
                     Perhitungan estimasi biaya berdasarkan energi yang digunakan
                 </p>
             </div>
 
-
             <div class="dashboard cost-dashboard">
-
                 <div class="card cost-card">
                     <h3>Biaya Hari Ini</h3>
                     <h2 id="dailyCost">Rp0</h2>
                     <p>Daily Electricity Cost</p>
                 </div>
-
 
                 <div class="card cost-card">
                     <h3>Biaya Bulan Ini</h3>
@@ -202,30 +150,22 @@
                     <p>Monthly Electricity Cost</p>
                 </div>
 
-
                 <div class="card cost-card">
                     <h3>Total Energi</h3>
                     <h2 id="totalEnergy">0.00 kWh</h2>
                     <p>Total Energy Consumption</p>
                 </div>
-
             </div>
-
 
             <!-- PENGATURAN TARIF -->
             <div class="card tariff-card">
-
                 <div class="tariff-heading">
                     <h3>Pengaturan Tarif Listrik</h3>
                     <p>Atur tarif sesuai golongan pelanggan listrik</p>
                 </div>
 
                 <div class="tariff-input-group">
-
-                    <label for="tariff">
-                        Tarif Listrik (Rp/kWh)
-                    </label>
-
+                    <label for="tariff">Tarif Listrik (Rp/kWh)</label>
                     <input
                         type="number"
                         id="tariff"
@@ -233,30 +173,21 @@
                         min="0"
                         step="0.01"
                     >
-
                 </div>
-
             </div>
-
         </section>
-
 
         <!-- HISTORY MONITORING -->
         <section class="history-section">
-
             <div class="section-heading">
                 <h2>History Monitoring</h2>
-
                 <p>
                     Riwayat pencatatan parameter listrik dan estimasi biaya
                 </p>
             </div>
 
-
             <div class="card history-card">
-
                 <div class="history-header">
-
                     <div>
                         <h3>Data Monitoring Listrik</h3>
                         <p>Riwayat pengukuran tersimpan</p>
@@ -265,14 +196,10 @@
                     <button id="exportCSV">
                         Export CSV
                     </button>
-
                 </div>
 
-
                 <div class="table-container">
-
                     <table>
-
                         <thead>
                             <tr>
                                 <th>No</th>
@@ -288,25 +215,54 @@
                         </thead>
 
                         <tbody id="historyTable">
-
                             <tr>
                                 <td colspan="9">
                                     Belum ada data monitoring
                                 </td>
                             </tr>
-
                         </tbody>
-
                     </table>
-
                 </div>
-
             </div>
-
         </section>
 
     </main>
 
+    <!-- POPUP GRAFIK BESAR -->
+    <div id="chartModal" class="chart-modal">
+        <div class="chart-modal-content">
+
+            <div class="chart-modal-header">
+                <div>
+                    <span class="modal-tag">VOLTWatch LIVE CHART</span>
+                    <h2 id="modalChartTitle">Grafik Monitoring</h2>
+                    <p>Grafik diperbarui otomatis setiap 5 detik</p>
+                </div>
+
+                <button
+                    type="button"
+                    id="closeChartModal"
+                    class="modal-close"
+                    aria-label="Tutup popup"
+                >
+                    &times;
+                </button>
+            </div>
+
+            <div class="large-chart-container">
+                <canvas id="largeChart"></canvas>
+            </div>
+
+            <div class="chart-modal-footer">
+                <span>
+                    <span class="live-indicator"></span>
+                    Data Real-Time
+                </span>
+                <span>100 data pengukuran terakhir</span>
+            </div>
+
+        </div>
+    </div>
 
     <!-- LIBRARY CHART.JS -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>

@@ -1,6 +1,6 @@
 // ===================================
 // VOLTWatch - IoT ELECTRICAL MONITORING
-// Supabase | Mini Charts | History | Cost
+// Supabase | Mini Charts | Focus Popup | History | Cost
 // ===================================
 
 
@@ -10,6 +10,7 @@
 
 const SUPABASE_URL = "https://icaxgrrfyezktkcxhplj.supabase.co";
 
+// Publishable key Supabase
 const SUPABASE_KEY = "sb_publishable_nwTGjj5lCyzkl1LIohEvMw_Lc1aI2a3";
 
 const supabaseClient = window.supabase.createClient(
@@ -216,6 +217,81 @@ let pfChart;
 
 
 // ===================================
+// 2.1. DATA DAN KONFIGURASI GRAFIK
+// ===================================
+
+const chartConfigurations = {
+    voltage: {
+        canvasId: "voltageChart",
+        title: "Grafik Tegangan",
+        label: "Tegangan (V)",
+        color: "#22d3ee"
+    },
+
+    current: {
+        canvasId: "currentChart",
+        title: "Grafik Arus",
+        label: "Arus (A)",
+        color: "#34d399"
+    },
+
+    power: {
+        canvasId: "powerChart",
+        title: "Grafik Daya Aktif",
+        label: "Daya (W)",
+        color: "#fbbf24"
+    },
+
+    energy: {
+        canvasId: "energyChart",
+        title: "Grafik Energi",
+        label: "Energi (kWh)",
+        color: "#a78bfa"
+    },
+
+    frequency: {
+        canvasId: "frequencyChart",
+        title: "Grafik Frekuensi",
+        label: "Frekuensi (Hz)",
+        color: "#60a5fa"
+    },
+
+    pf: {
+        canvasId: "pfChart",
+        title: "Grafik Power Factor",
+        label: "Power Factor",
+        color: "#f472b6"
+    }
+};
+
+
+// Menyimpan data grafik terbaru
+let latestChartLabels = [];
+
+let latestChartValues = {
+    voltage: [],
+    current: [],
+    power: [],
+    energy: [],
+    frequency: [],
+    pf: []
+};
+
+
+// ===================================
+// 2.2. VARIABEL POPUP GRAFIK
+// ===================================
+
+const chartModal = document.getElementById("chartModal");
+const closeChartModalButton = document.getElementById("closeChartModal");
+const modalChartTitle = document.getElementById("modalChartTitle");
+const largeChartCanvas = document.getElementById("largeChart");
+
+let modalChart = null;
+let activeModalChartKey = null;
+
+
+// ===================================
 // 3. FUNGSI MEMBUAT GRAFIK MINI
 // ===================================
 
@@ -240,8 +316,13 @@ function createMiniChart(canvasId, label, color) {
                 borderWidth: 2.5,
                 fill: true,
                 tension: 0.4,
-                pointRadius: 0,
-                pointHoverRadius: 5,
+
+                pointRadius: 2,
+                pointHoverRadius: 6,
+                pointBackgroundColor: color,
+                pointBorderColor: "#ffffff",
+                pointBorderWidth: 1,
+
                 pointHoverBackgroundColor: color,
                 pointHoverBorderColor: "#ffffff",
                 pointHoverBorderWidth: 2
@@ -258,7 +339,7 @@ function createMiniChart(canvasId, label, color) {
 
             interaction: {
                 intersect: false,
-                mode: "index"
+                mode: "nearest"
             },
 
             plugins: {
@@ -274,10 +355,16 @@ function createMiniChart(canvasId, label, color) {
                     borderColor: color,
                     borderWidth: 1,
                     displayColors: false,
+                    padding: 10,
 
                     callbacks: {
+                        title: function(items) {
+                            return "Waktu: " + items[0].label;
+                        },
+
                         label: function(context) {
-                            return label + ": " + context.parsed.y;
+                            return label + ": " +
+                                context.parsed.y.toLocaleString("id-ID");
                         }
                     }
                 }
@@ -285,12 +372,38 @@ function createMiniChart(canvasId, label, color) {
 
             scales: {
                 x: {
-                    display: false
+                    display: false,
+
+                    grid: {
+                        display: false
+                    }
                 },
 
                 y: {
-                    display: false,
-                    beginAtZero: false
+                    display: true,
+                    beginAtZero: false,
+
+                    ticks: {
+                        display: true,
+                        color: "#a8bdd2",
+
+                        font: {
+                            size: 9
+                        },
+
+                        maxTicksLimit: 4,
+                        padding: 4
+                    },
+
+                    grid: {
+                        display: true,
+                        color: "rgba(148, 163, 184, 0.12)",
+                        drawBorder: false
+                    },
+
+                    border: {
+                        display: false
+                    }
                 }
             }
         }
@@ -299,7 +412,7 @@ function createMiniChart(canvasId, label, color) {
 
 
 // ===================================
-// 4. MEMBUAT ENAM GRAFIK
+// 4. MEMBUAT ENAM GRAFIK MINI
 // ===================================
 
 voltageChart = createMiniChart(
@@ -340,7 +453,278 @@ pfChart = createMiniChart(
 
 
 // ===================================
-// 4.1. MENGAMBIL DATA GRAFIK SUPABASE
+// 4.1. MENGHUBUNGKAN GRAFIK MINI
+// DENGAN NAMA PARAMETER
+// ===================================
+
+const miniCharts = {
+    voltage: voltageChart,
+    current: currentChart,
+    power: powerChart,
+    energy: energyChart,
+    frequency: frequencyChart,
+    pf: pfChart
+};
+
+
+// ===================================
+// 4.2. MEMBUAT GRAFIK BESAR DI POPUP
+// ===================================
+
+function createLargeChart(chartKey) {
+    const config = chartConfigurations[chartKey];
+
+    if (!config) return null;
+
+    return new Chart(largeChartCanvas, {
+        type: "line",
+
+        data: {
+            labels: [...latestChartLabels],
+
+            datasets: [{
+                label: config.label,
+                data: [...latestChartValues[chartKey]],
+
+                borderColor: config.color,
+                backgroundColor: config.color + "20",
+                borderWidth: 3,
+                fill: true,
+                tension: 0.35,
+
+                pointRadius: 3,
+                pointHoverRadius: 7,
+                pointBackgroundColor: config.color,
+                pointBorderColor: "#ffffff",
+                pointBorderWidth: 1.5,
+
+                pointHoverBackgroundColor: config.color,
+                pointHoverBorderColor: "#ffffff",
+                pointHoverBorderWidth: 2
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            animation: {
+                duration: 250
+            },
+
+            interaction: {
+                intersect: false,
+                mode: "index"
+            },
+
+            plugins: {
+                legend: {
+                    display: true,
+                    position: "top",
+
+                    labels: {
+                        color: "#cbd5e1",
+                        usePointStyle: true,
+                        padding: 20
+                    }
+                },
+
+                tooltip: {
+                    enabled: true,
+                    backgroundColor: "#101d30",
+                    titleColor: "#ffffff",
+                    bodyColor: "#cbd5e1",
+                    borderColor: config.color,
+                    borderWidth: 1,
+                    displayColors: false,
+                    padding: 12,
+
+                    callbacks: {
+                        title: function(items) {
+                            return "Waktu: " + items[0].label;
+                        },
+
+                        label: function(context) {
+                            return config.label + ": " +
+                                context.parsed.y.toLocaleString("id-ID");
+                        }
+                    }
+                }
+            },
+
+            scales: {
+                x: {
+                    display: true,
+
+                    title: {
+                        display: true,
+                        text: "Waktu Pengukuran",
+                        color: "#91a4ba",
+                        padding: 12
+                    },
+
+                    ticks: {
+                        color: "#a8bdd2",
+                        maxTicksLimit: 10,
+                        maxRotation: 0,
+                        autoSkip: true
+                    },
+
+                    grid: {
+                        color: "rgba(148, 163, 184, 0.10)"
+                    },
+
+                    border: {
+                        color: "rgba(148, 163, 184, 0.2)"
+                    }
+                },
+
+                y: {
+                    display: true,
+                    beginAtZero: false,
+
+                    title: {
+                        display: true,
+                        text: config.label,
+                        color: "#91a4ba",
+                        padding: 12
+                    },
+
+                    ticks: {
+                        color: "#a8bdd2",
+                        maxTicksLimit: 7,
+                        padding: 8
+                    },
+
+                    grid: {
+                        color: "rgba(148, 163, 184, 0.12)"
+                    },
+
+                    border: {
+                        color: "rgba(148, 163, 184, 0.2)"
+                    }
+                }
+            }
+        }
+    });
+}
+
+
+// ===================================
+// 4.3. MEMBUKA POPUP GRAFIK
+// ===================================
+
+function openChartModal(chartKey) {
+    const config = chartConfigurations[chartKey];
+
+    if (!config) return;
+
+    // Tutup grafik sebelumnya jika masih ada
+    if (modalChart) {
+        modalChart.destroy();
+        modalChart = null;
+    }
+
+    activeModalChartKey = chartKey;
+
+    // Mengubah judul popup
+    modalChartTitle.textContent = config.title;
+
+    // Menampilkan popup
+    chartModal.classList.add("active");
+
+    // Mencegah halaman belakang ikut bergulir
+    document.body.style.overflow = "hidden";
+
+    // Membuat grafik besar
+    modalChart = createLargeChart(chartKey);
+
+    console.log("Popup grafik dibuka:", config.title);
+}
+
+
+// ===================================
+// 4.4. MENUTUP POPUP GRAFIK
+// ===================================
+
+function closeChartModal() {
+    chartModal.classList.remove("active");
+
+    document.body.style.overflow = "";
+
+    if (modalChart) {
+        modalChart.destroy();
+        modalChart = null;
+    }
+
+    activeModalChartKey = null;
+
+    console.log("Popup grafik ditutup");
+}
+
+
+// Tombol X
+closeChartModalButton.addEventListener(
+    "click",
+    closeChartModal
+);
+
+
+// Klik area gelap di luar popup
+chartModal.addEventListener("click", function(event) {
+    if (event.target === chartModal) {
+        closeChartModal();
+    }
+});
+
+
+// Tombol Escape pada keyboard
+document.addEventListener("keydown", function(event) {
+    if (
+        event.key === "Escape" &&
+        chartModal.classList.contains("active")
+    ) {
+        closeChartModal();
+    }
+});
+
+
+// ===================================
+// 4.5. AKTIVASI KLIK PADA GRAFIK MINI
+// ===================================
+
+Object.entries(chartConfigurations).forEach(([key, config]) => {
+    const canvas = document.getElementById(config.canvasId);
+
+    if (!canvas) return;
+
+    canvas.addEventListener("click", function() {
+        openChartModal(key);
+    });
+});
+
+
+// ===================================
+// 4.6. MEMPERBARUI GRAFIK BESAR
+// ===================================
+
+function updateLargeChart() {
+    if (!modalChart || !activeModalChartKey) {
+        return;
+    }
+
+    modalChart.data.labels = [...latestChartLabels];
+
+    modalChart.data.datasets[0].data = [
+        ...latestChartValues[activeModalChartKey]
+    ];
+
+    modalChart.update("none");
+}
+
+
+// ===================================
+// 5. MENGAMBIL DATA GRAFIK SUPABASE
 // ===================================
 
 async function loadChartDataFromSupabase() {
@@ -406,7 +790,20 @@ async function loadChartDataFromSupabase() {
         Number(item.power_factor ?? 0)
     );
 
-    const charts = [
+    // Simpan data terbaru untuk popup
+    latestChartLabels = labels;
+
+    latestChartValues = {
+        voltage: voltageData,
+        current: currentData,
+        power: powerData,
+        energy: energyData,
+        frequency: frequencyData,
+        pf: pfData
+    };
+
+    // Perbarui enam grafik mini
+    const chartDataList = [
         [voltageChart, voltageData],
         [currentChart, currentData],
         [powerChart, powerData],
@@ -415,7 +812,7 @@ async function loadChartDataFromSupabase() {
         [pfChart, pfData]
     ];
 
-    charts.forEach(([chart, values]) => {
+    chartDataList.forEach(([chart, values]) => {
         if (!chart) return;
 
         chart.data.labels = labels;
@@ -423,6 +820,9 @@ async function loadChartDataFromSupabase() {
 
         chart.update("none");
     });
+
+    // Jika popup sedang terbuka, grafik besar ikut diperbarui
+    updateLargeChart();
 
     console.log(
         "Enam grafik mini berhasil diperbarui:",
@@ -432,7 +832,7 @@ async function loadChartDataFromSupabase() {
 
 
 // ===================================
-// 4.2. MENGAMBIL DATA TERBARU
+// 5.1. MENGAMBIL DATA TERBARU
 // ===================================
 
 async function loadLatestReadingFromSupabase() {
@@ -488,7 +888,7 @@ async function loadLatestReadingFromSupabase() {
 
 
 // ===================================
-// 5. HISTORY MONITORING
+// 6. HISTORY MONITORING
 // ===================================
 
 const historyTable = document.getElementById("historyTable");
@@ -498,7 +898,33 @@ let historyData = [];
 
 
 // ===================================
-// 5.1. MENGAMBIL HISTORY SUPABASE
+// 6.1. MEMBUAT KUNCI MENIT WIB
+// ===================================
+
+function getJakartaMinuteKey(timestamp) {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Jakarta",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+    }).formatToParts(new Date(timestamp));
+
+    const values = {};
+
+    parts.forEach(part => {
+        values[part.type] = part.value;
+    });
+
+    return `${values.year}-${values.month}-${values.day} ${values.hour}:${values.minute}`;
+}
+
+
+// ===================================
+// 6.2. MENGAMBIL HISTORY SUPABASE
+// SATU DATA TERBARU SETIAP MENIT
 // ===================================
 
 async function loadHistoryFromSupabase() {
@@ -516,14 +942,29 @@ async function loadHistoryFromSupabase() {
             estimed_cost_RP
         `)
         .order("created_at", { ascending: false })
-        .limit(100);
+        .limit(1000);
 
     if (error) {
         console.error("Gagal mengambil History:", error.message);
         return;
     }
 
-    historyData = (data || []).map(item => {
+    const rawHistory = data || [];
+
+    // Ambil hanya satu data terbaru untuk setiap menit WIB
+    const minuteMap = new Map();
+
+    rawHistory.forEach(item => {
+        const minuteKey = getJakartaMinuteKey(item.created_at);
+
+        if (!minuteMap.has(minuteKey)) {
+            minuteMap.set(minuteKey, item);
+        }
+    });
+
+    const filteredHistory = Array.from(minuteMap.values());
+
+    historyData = filteredHistory.map(item => {
         const energy = Number(item.energy_KWH ?? 0);
         const tariff = Number(item.tariff_rp_per_kwh ?? 0);
         const savedCost = Number(item.estimed_cost_RP ?? 0);
@@ -548,14 +989,19 @@ async function loadHistoryFromSupabase() {
         };
     });
 
-    console.log("History berhasil diambil dari Supabase:", historyData);
+    console.log(
+        "History berhasil diperbarui. Data mentah:",
+        rawHistory.length,
+        "| Data setelah penyaringan per menit:",
+        historyData.length
+    );
 
     renderHistory();
 }
 
 
 // ===================================
-// 5.2. MENAMPILKAN HISTORY
+// 6.3. MENAMPILKAN HISTORY
 // ===================================
 
 function renderHistory() {
@@ -600,7 +1046,7 @@ function renderHistory() {
 
 
 // ===================================
-// 6. EXPORT HISTORY KE CSV
+// 7. EXPORT HISTORY KE CSV
 // ===================================
 
 exportButton.addEventListener("click", function() {
@@ -655,7 +1101,7 @@ exportButton.addEventListener("click", function() {
 
 
 // ===================================
-// 7. MEMUAT SEMUA DATA AWAL
+// 8. MEMUAT SEMUA DATA AWAL
 // ===================================
 
 async function loadAllDashboardData() {
@@ -669,12 +1115,11 @@ async function loadAllDashboardData() {
 
 
 // ===================================
-// 8. REFRESH PARAMETER DAN GRAFIK
+// 9. REFRESH PARAMETER DAN GRAFIK
 // SETIAP 5 DETIK
 // ===================================
 
 async function refreshLiveDashboard() {
-
     console.log("Memperbarui parameter VOLTWatch...");
 
     await Promise.all([
@@ -687,12 +1132,11 @@ async function refreshLiveDashboard() {
 
 
 // ===================================
-// 9. REFRESH HISTORY DAN BIAYA
+// 10. REFRESH HISTORY DAN BIAYA
 // SETIAP 60 DETIK
 // ===================================
 
 async function refreshHistoryAndCost() {
-
     console.log("Memperbarui History dan rekap biaya...");
 
     await Promise.all([
@@ -705,7 +1149,7 @@ async function refreshHistoryAndCost() {
 
 
 // ===================================
-// 10. MENJALANKAN DASHBOARD
+// 11. MENJALANKAN DASHBOARD
 // ===================================
 
 // Memuat seluruh data saat dashboard dibuka
